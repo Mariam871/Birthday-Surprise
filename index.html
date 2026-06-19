@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Surprise 🎀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose-deep: #7a2540;
+    --rose: #b8456b;
+    --rose-soft: #e88aa3;
+    --blush: #fce8ee;
+    --cream: #fff7f3;
+    --gold: #d4a356;
+    --ink: #3a1f28;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html, body{
+    height:100%;
+    font-family:'Quicksand', sans-serif;
+    background: radial-gradient(circle at 20% 20%, #fbe2ea 0%, var(--blush) 45%, #f3c9d6 100%);
+    color: var(--ink);
+    overflow-x:hidden;
+  }
+
+  .stage{
+    min-height:100vh;
+    width:100%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    position:relative;
+    padding: 24px;
+    text-align:center;
+  }
+  .stage.active{ display:flex; }
+
+  /* floating ambient hearts */
+  .floaters{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;
+  }
+  .floaters span{
+    position:absolute;
+    bottom:-10%;
+    font-size: 22px;
+    opacity:.35;
+    color: var(--rose-soft);
+    animation: rise linear infinite;
+  }
+  @keyframes rise{
+    to{ transform: translateY(-120vh) rotate(20deg); opacity:0; }
+  }
+
+  .floaters .emoji-float{
+    position:absolute;
+    bottom:-12%;
+    opacity:.85;
+    filter: drop-shadow(0 6px 10px rgba(122,37,64,.18));
+  }
+  .emoji-float.balloon{
+    animation: floatUpBalloon linear infinite, swayRight ease-in-out infinite;
+  }
+  @keyframes floatUpBalloon{
+    to{ transform: translateY(-130vh) rotate(8deg); }
+  }
+  @keyframes swayRight{
+    0%, 100%{ margin-left: 0px; }
+    50%{ margin-left: 40px; }
+  }
+  .emoji-float.cake{
+    animation: floatUpCake linear infinite, swayLeft ease-in-out infinite;
+  }
+  @keyframes floatUpCake{
+    to{ transform: translateY(-130vh) rotate(-10deg); }
+  }
+  @keyframes swayLeft{
+    0%, 100%{ margin-left: 0px; }
+    50%{ margin-left: -35px; }
+  }
+
+  /* ---------- PAGE 1 ---------- */
+  .gift-box{
+    position:relative;
+    z-index:1;
+    cursor:pointer;
+    user-select:none;
+  }
+  .gift{
+    width: 140px;
+    height: 110px;
+    background: linear-gradient(145deg, var(--rose), var(--rose-deep));
+    border-radius: 10px;
+    position:relative;
+    box-shadow: 0 18px 35px rgba(122,37,64,.35);
+    transition: transform .25s ease;
+  }
+  .gift::before{
+    content:"";
+    position:absolute;
+    top:0; left:50%;
+    width: 22px; height:100%;
+    background: var(--gold);
+    transform: translateX(-50%);
+  }
+  .gift::after{
+    content:"";
+    position:absolute;
+    top:-26px; left:50%;
+    width: 110%; height: 26px;
+    background: linear-gradient(145deg, var(--rose-deep), var(--rose));
+    transform: translateX(-50%);
+    border-radius: 6px 6px 0 0;
+  }
+  .gift-box:hover .gift{ transform: translateY(-6px) scale(1.03); }
+
+  .bow{
+    position:absolute;
+    top:-46px; left:50%;
+    transform: translateX(-50%);
+    font-size: 34px;
+    z-index:2;
+  }
+
+  h1.title{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size: clamp(28px, 6vw, 44px);
+    color: var(--rose-deep);
+    margin-bottom: 14px;
+    z-index:1;
+  }
+  p.sub{
+    max-width: 420px;
+    color: var(--rose);
+    margin-bottom: 50px;
+    font-size: 16px;
+    z-index:1;
+  }
+
+  .btn{
+    font-family:'Quicksand', sans-serif;
+    font-weight:700;
+    font-size: 16px;
+    letter-spacing: .03em;
+    padding: 14px 38px;
+    border-radius: 999px;
+    border: none;
+    cursor:pointer;
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color: var(--cream);
+    box-shadow: 0 10px 24px rgba(122,37,64,.3);
+    transition: transform .2s ease, box-shadow .2s ease;
+    z-index:1;
+  }
+  .btn:hover{ transform: translateY(-3px); box-shadow: 0 14px 30px rgba(122,37,64,.4); }
+  .btn:active{ transform: translateY(0px) scale(.97); }
+
+  /* ---------- PAGE 2 ---------- */
+  .page2-content{
+    display:flex;
+    align-items:stretch;
+    justify-content:center;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    width: 100%;
+  }
+
+  .frame{
+    width: 300px;
+    max-width: 80vw;
+    aspect-ratio: 4/5;
+    border-radius: 18px;
+    background:
+      linear-gradient(160deg, #fff, var(--blush)) padding-box,
+      linear-gradient(160deg, var(--gold), var(--rose-soft)) border-box;
+    border: 5px solid transparent;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 20px 45px rgba(122,37,64,.22);
+    position:relative;
+    overflow:hidden;
+    z-index:1;
+    flex-shrink:0;
+  }
+  .frame .placeholder{
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    color: var(--rose-soft);
+    font-size: 18px;
+    padding: 20px;
+  }
+  .frame::after{
+    content:"♡";
+    position:absolute;
+    bottom:10px; right:14px;
+    font-size: 22px;
+    color: var(--rose-soft);
+    opacity:.6;
+  }
+
+  h2.greet{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size: clamp(24px, 5vw, 34px);
+    color: var(--rose-deep);
+    margin-bottom: 28px;
+    z-index:1;
+    text-align:center;
+  }
+  p.greet-sub{
+    color: var(--rose);
+    margin-bottom: 36px;
+    font-size: 16px;
+    z-index:1;
+  }
+
+  .msg-box{
+    width: 340px;
+    max-width: 85vw;
+    background: linear-gradient(165deg, #fffdfb, var(--blush));
+    border: 1px solid rgba(212,163,86,.35);
+    border-radius: 18px;
+    padding: 24px 26px;
+    box-shadow: 0 14px 32px rgba(122,37,64,.15);
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    text-align:left;
+  }
+  .msg-box p{
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .msg-box p:last-child{ margin-bottom: 0; }
+
+  p.choice-prompt{
+    color: var(--rose);
+    margin-bottom: 22px;
+    font-size: 15px;
+    z-index:1;
+    text-align:center;
+  }
+
+  .choice-area{
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    min-height: 90px;
+    z-index:1;
+    margin: 0 auto;
+  }
+  .choice-row{
+    display:flex;
+    gap: 18px;
+    justify-content:center;
+    flex-wrap: wrap;
+  }
+  #btn-19{
+    background: linear-gradient(135deg, var(--gold), #b9852f);
+  }
+  #btn-16{
+    position: relative;
+    transition: left .15s ease, top .15s ease, transform .15s ease;
+    background: linear-gradient(135deg, #c9789a, var(--rose));
+  }
+  #btn-16.fleeing{
+    position: fixed;
+    z-index: 50;
+  }
+
+  /* ---------- PAGE 3 ---------- */
+  .card3{
+    z-index:1;
+    max-width: 520px;
+    background: linear-gradient(165deg, #fffdfb, var(--blush));
+    border: 1px solid rgba(212,163,86,.4);
+    border-radius: 22px;
+    padding: 50px 36px;
+    box-shadow: 0 30px 60px rgba(122,37,64,.25);
+    position:relative;
+  }
+  .crown{
+    font-size: 40px;
+    margin-bottom: 18px;
+    display:block;
+  }
+  .card3 h2{
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-weight:600;
+    font-size: clamp(22px, 5vw, 30px);
+    color: var(--rose-deep);
+    line-height:1.5;
+    margin-bottom: 14px;
+  }
+  .card3 p.line2{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    color: var(--gold);
+    font-size: clamp(18px, 4vw, 24px);
+    margin-top: 10px;
+  }
+  .sparkle{
+    position:absolute;
+    font-size: 20px;
+    color: var(--gold);
+    opacity:.7;
+  }
+  .sparkle.s1{ top: 18px; left: 22px; }
+  .sparkle.s2{ bottom: 22px; right: 26px; }
+  .sparkle.s3{ top: 30px; right: 40px; font-size:14px; }
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed;
+    top:-5%;
+    width: 8px; height: 14px;
+    z-index: 5;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(110vh) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="floaters" id="floaters"></div>
+
+<!-- PAGE 1 -->
+<section class="stage active" id="page1">
+  <h1 class="title">A Little Surprise For You</h1>
+  <p class="sub">Someone made something just for you. Curious what's inside?</p>
+  <div class="gift-box" id="giftBox">
+    <div class="bow">🎀</div>
+    <div class="gift"></div>
+  </div>
+  <p style="margin-top:26px; color:var(--rose-soft); font-size:14px;">tap the gift to open</p>
+</section>
+
+<!-- PAGE 2 -->
+<section class="stage" id="page2">
+  <h2 class="greet">Happy 19th Birthday, Ammara! 💜🎂</h2>
+  <div class="page2-content">
+    <div class="frame">
+  <img src="ammara.jpg" style="width:100%; height:100%; object-fit:cover; border-radius:13px;">
+    </div>
+    <div class="msg-box">
+      <p>You may be my little sister, but the joy, love, and laughter you bring into our lives are truly priceless. Watching you grow into such a beautiful and wonderful person has been one of the greatest blessings.</p>
+      <p>May your 19th year be filled with happiness, success, unforgettable memories, and all the dreams your heart desires. Keep shining, keep smiling, and never stop being the amazing person you are.</p>
+      <p>Wishing you endless love and the happiest birthday ever! 🎉✨</p>
+    </div>
+  </div>
+  <p class="choice-prompt">okay but real talk... how old are we celebrating today?</p>
+  <div class="choice-area" id="choiceArea">
+    <div class="choice-row">
+      <button class="btn" id="btn-19">yup i'm in, 19</button>
+      <button class="btn" id="btn-16">no i'm just 16</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="stage" id="page3">
+  <div class="card3">
+    <span class="sparkle s1">✦</span>
+    <span class="sparkle s2">✦</span>
+    <span class="sparkle s3">✧</span>
+    <span class="crown">🌸 👑 🌸</span>
+    <h2>Jazakillahu Khair</h2>
+    <p class="line2">for coming into my life as a little princess. 👑💜</p>
+  </div>
+</section>
+
+<script>
+  // ambient floating hearts
+  const floaters = document.getElementById('floaters');
+  const heartChars = ['♡','✦','♡','✧'];
+  for(let i=0;i<10;i++){
+    const s = document.createElement('span');
+    s.textContent = heartChars[Math.floor(Math.random()*heartChars.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (14 + Math.random()*16) + 'px';
+    s.style.animationDuration = (10 + Math.random()*10) + 's';
+    s.style.animationDelay = (Math.random()*10) + 's';
+    floaters.appendChild(s);
+  }
+
+  // floating cakes and balloons
+  const balloonChars = ['🎈','🎈','🎈'];
+  const cakeChars = ['🎂','🧁','🍰'];
+
+  function spawnFloatEmoji(type){
+    const el = document.createElement('span');
+    el.className = 'emoji-float ' + type;
+    const chars = type === 'balloon' ? balloonChars : cakeChars;
+    el.textContent = chars[Math.floor(Math.random()*chars.length)];
+    el.style.left = Math.random()*92 + 'vw';
+    el.style.fontSize = (26 + Math.random()*22) + 'px';
+    const dur = 14 + Math.random()*10;
+    el.style.animationDuration = dur + 's, ' + (3 + Math.random()*2) + 's';
+    el.style.pointerEvents = 'auto';
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', ()=> popEmoji(el));
+    floaters.appendChild(el);
+    setTimeout(()=> el.remove(), dur*1000 + 500);
+  }
+
+  // initial batch so the page doesn't start empty
+  for(let i=0;i<5;i++){
+    setTimeout(()=> spawnFloatEmoji('balloon'), i*900);
+  }
+  for(let i=0;i<5;i++){
+    setTimeout(()=> spawnFloatEmoji('cake'), 400 + i*1100);
+  }
+  // keep spawning continuously
+  setInterval(()=> spawnFloatEmoji(Math.random() < 0.5 ? 'balloon' : 'cake'), 1800);
+
+  function popEmoji(el){
+    const rect = el.getBoundingClientRect();
+    const colors = ['#b8456b','#d4a356','#e88aa3','#7a2540','#fff'];
+    for(let i=0;i<14;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = rect.left + rect.width/2 + 'px';
+      c.style.top = rect.top + 'px';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration = (1 + Math.random()*1) + 's';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 2200);
+    }
+    el.remove();
+  }
+
+  function showPage(id){
+    document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  document.getElementById('giftBox').addEventListener('click', ()=>{
+    showPage('page2');
+  });
+
+  document.getElementById('btn-19').addEventListener('click', ()=>{
+    showPage('page3');
+    launchConfetti();
+  });
+
+  // runaway button logic — roams the whole screen, jumps far from the cursor
+  const btn16 = document.getElementById('btn-16');
+  let fleeing = false;
+  const margin = 16;
+
+  function activateFleeing(){
+    if(fleeing) return;
+    fleeing = true;
+    const rect = btn16.getBoundingClientRect();
+    btn16.classList.add('fleeing');
+    btn16.style.left = rect.left + 'px';
+    btn16.style.top = rect.top + 'px';
+  }
+
+  function dodge(clientX, clientY){
+    activateFleeing();
+    const btnRect = btn16.getBoundingClientRect();
+    const w = btnRect.width;
+    const h = btnRect.height;
+    const maxLeft = window.innerWidth - w - margin;
+    const maxTop = window.innerHeight - h - margin;
+
+    let best = null;
+    let bestDist = -1;
+    // try several random spots, keep the one farthest from the cursor
+    for(let i=0;i<10;i++){
+      const x = margin + Math.random() * Math.max(maxLeft - margin, 0);
+      const y = margin + Math.random() * Math.max(maxTop - margin, 0);
+      const d = Math.hypot((x + w/2) - clientX, (y + h/2) - clientY);
+      if(d > bestDist){ bestDist = d; best = {x, y}; }
+    }
+    btn16.style.left = best.x + 'px';
+    btn16.style.top = best.y + 'px';
+  }
+
+  function nearButton(clientX, clientY){
+    const r = btn16.getBoundingClientRect();
+    const cx = r.left + r.width/2;
+    const cy = r.top + r.height/2;
+    const dist = Math.hypot(clientX - cx, clientY - cy);
+    return dist < 140;
+  }
+
+  document.addEventListener('mousemove', (e)=>{
+    if(document.getElementById('page2').classList.contains('active')){
+      if(nearButton(e.clientX, e.clientY)){
+        dodge(e.clientX, e.clientY);
+      }
+    }
+  });
+
+  document.addEventListener('scroll', ()=>{
+    if(fleeing && document.getElementById('page2').classList.contains('active')){
+      dodge(-9999, -9999);
+    }
+  });
+
+  btn16.addEventListener('touchstart', (e)=>{
+    e.preventDefault();
+    const t = e.touches[0];
+    dodge(t.clientX, t.clientY);
+  }, {passive:false});
+
+  btn16.addEventListener('mouseenter', (e)=>{
+    dodge(e.clientX, e.clientY);
+  });
+
+  btn16.addEventListener('click', (e)=>{
+    // should basically never fire, but just in case: dodge away
+    e.preventDefault();
+    dodge(e.clientX, e.clientY);
+  });
+
+  function launchConfetti(){
+    const colors = ['#b8456b','#d4a356','#e88aa3','#7a2540','#fff'];
+    for(let i=0;i<60;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration = (2.5 + Math.random()*2) + 's';
+      c.style.animationDelay = (Math.random()*0.6) + 's';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 5000);
+    }
+  }
+</script>
+
+</body>
+</html>
